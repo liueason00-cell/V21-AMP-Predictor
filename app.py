@@ -40,6 +40,25 @@ app = Flask(__name__)
 _model = _scaler = _meta = None
 
 
+# 全局错误处理：确保任何异常/404/500 都返回 JSON（而非 Flask 默认 HTML）
+# 前端 fetch 只解析 JSON；HTML 错误页会导致 SyntaxError。
+@app.errorhandler(Exception)
+def _handle_exception(e):
+    import traceback
+    traceback.print_exc()
+    return jsonify({"error": "internal server error", "detail": str(e)}), 500
+
+
+@app.errorhandler(404)
+def _handle_404(e):
+    return jsonify({"error": "not found"}), 404
+
+
+@app.errorhandler(400)
+def _handle_400(e):
+    return jsonify({"error": "bad request"}), 400
+
+
 def _load():
     """延迟加载 lite 模型（首次请求时）。"""
     global _model, _scaler, _meta
