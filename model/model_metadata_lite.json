@@ -1,0 +1,11 @@
+{
+  "model_name": "V21_AMP_Hybrid_Ridge_v1_LITE",
+  "version": "1.0-lite",
+  "feature_source": "physics_only_9",
+  "training_dataset": "Gold AMP V21",
+  "unique_peptides": 58,
+  "validation": "5-fold cluster-aware CV (physics-only)",
+  "metric": "Spearman",
+  "note": "LITE production model: no ESM dependency, runs in 512MB. Full hybrid (Spearman 0.67) requires ESM embedding and is for offline/GPU use.",
+  "n_features": 9
+}

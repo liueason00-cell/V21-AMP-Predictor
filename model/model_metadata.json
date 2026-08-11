@@ -1,13 +1,11 @@
 {
-  "model_name": "V21_AMP_Hybrid_Ridge",
-  "version": "1.0",
-  "feature_source": "ESM2_layer12_meanpool_480 + physics_9",
+  "model_name": "V21_AMP_Hybrid_Ridge_v1_LITE",
+  "version": "1.0-lite",
+  "feature_source": "physics_only_9",
   "training_dataset": "Gold AMP V21",
   "unique_peptides": 58,
-  "validation": "5-fold cluster-aware CV",
+  "validation": "5-fold cluster-aware CV (physics-only)",
   "metric": "Spearman",
-  "spearman_mean": 0.6661,
-  "spearman_std": 0.196,
-  "model": "Ridge Regression (alpha=1.0)",
-  "build_date": "2026-08-09T11:56:36.039460+08:00"
+  "note": "LITE production model: no ESM dependency, runs in 512MB. Full hybrid (Spearman 0.67) requires ESM embedding and is for offline/GPU use.",
+  "n_features": 9
 }
