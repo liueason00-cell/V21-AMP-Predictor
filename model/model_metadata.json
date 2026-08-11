@@ -1,0 +1,13 @@
+{
+  "model_name": "V21_AMP_Hybrid_Ridge",
+  "version": "1.0",
+  "feature_source": "ESM2_layer12_meanpool_480 + physics_9",
+  "training_dataset": "Gold AMP V21",
+  "unique_peptides": 58,
+  "validation": "5-fold cluster-aware CV",
+  "metric": "Spearman",
+  "spearman_mean": 0.6661,
+  "spearman_std": 0.196,
+  "model": "Ridge Regression (alpha=1.0)",
+  "build_date": "2026-08-09T11:56:36.039460+08:00"
+}

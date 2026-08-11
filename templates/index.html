@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V21 AMP Predictor - Peptide Intelligence Platform</title>
+<style>
+:root { --primary:#2563eb; --bg:#f8fafc; --card:#fff; --text:#1e293b; --border:#e2e8f0; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+header { background:linear-gradient(135deg,#1e3a8a,#2563eb); color:#fff; padding:2.5rem 1.5rem; text-align:center; }
+header h1 { font-size:1.9rem; font-weight:700; }
+header p { max-width:720px; margin:0.75rem auto 0; opacity:0.9; font-size:1.05rem; }
+main { max-width:920px; margin:2rem auto; padding:0 1.25rem; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.5rem; margin-bottom:1.5rem; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+.card h2 { font-size:1.25rem; color:var(--primary); margin-bottom:0.75rem; }
+label { font-weight:600; display:block; margin-bottom:0.3rem; }
+textarea, input[type=file] { width:100%; border:1px solid var(--border); border-radius:8px; padding:0.65rem; font-size:0.95rem; font-family:monospace; }
+.row { display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap; }
+.btn { background:var(--primary); color:#fff; border:none; border-radius:8px; padding:0.6rem 1.3rem; font-size:0.95rem; cursor:pointer; font-weight:600; }
+.btn:hover { background:#1d4ed8; }
+.btn:disabled { background:#93c5fd; cursor:not-allowed; }
+.result { margin-top:1rem; padding:0.9rem; border-radius:8px; font-family:monospace; font-size:0.9rem; background:#f1f5f9; border:1px solid var(--border); white-space:pre-wrap; word-break:break-all; }
+.result.error { background:#fef2f2; border-color:#fecaca; color:#b91c1c; }
+table { width:100%; border-collapse:collapse; font-size:0.9rem; }
+th, td { border:1px solid var(--border); padding:0.5rem 0.75rem; text-align:left; }
+th { background:#f1f5f9; font-weight:600; }
+.badge { display:inline-block; padding:0.15rem 0.5rem; border-radius:999px; font-size:0.8rem; font-weight:600; }
+.badge.green { background:#dcfce7; color:#166534; }
+.badge.gray { background:#f1f5f9; color:#475569; }
+.meta { font-size:0.85rem; color:#64748b; }
+.footer { text-align:center; padding:1.5rem; color:#64748b; font-size:0.85rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>&#129514; V21 AMP Predictor</h1>
+  <p>Evidence-driven AMP candidate prioritization platform<br>
+  V21_AMP_Hybrid_Ridge_v1 &middot; 5-fold cluster-aware CV &middot; Spearman 0.666</p>
+</header>
+<main>
+  <div class="card">
+    <h2>&#127919; 模型说明</h2>
+    <p><strong>V21_AMP_Hybrid_Ridge_v1</strong> = ESM-2 embedding (480) + Physics descriptors (9) &rarr; Ridge Ranking</p>
+    <ul class="meta">
+      <li>训练数据：Gold AMP 58 unique peptides（multi-strain &rarr; median MIC）</li>
+      <li>验证：5-fold cluster-aware CV（唯一序列绝不跨 fold）</li>
+      <li>主指标：Spearman = <strong>0.6661 &#177; 0.1960</strong></li>
+      <li>输出：AMP_score（0-1 排序分数，<strong>非概率</strong>，需实验验证）</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>&#128300; 单条预测</h2>
+    <label for="seqInput">输入肽段序列（20 种标准氨基酸）</label>
+    <textarea id="seqInput" rows="2" placeholder="例如：GLFDIVKKVVGALGSL"></textarea>
+    <div class="row" style="margin-top:0.75rem;">
+      <button class="btn" id="predictBtn">预测 AMP Score</button>
+      <button class="btn" id="exampleBtn" style="background:#475569;">示例序列</button>
+    </div>
+    <div class="result" id="singleResult" style="display:none;"></div>
+  </div>
+  <div class="card">
+    <h2>&#128194; 批量预测（CSV）</h2>
+    <p class="meta">上传含 <code>sequence</code> 列的 CSV（最多 200 条）。</p>
+    <input type="file" id="csvFile" accept=".csv">
+    <div style="margin-top:0.75rem;"><button class="btn" id="batchBtn">批量预测</button></div>
+    <div class="result" id="batchResult" style="display:none;"></div>
+    <div style="margin-top:0.75rem;" id="batchTableWrap"></div>
+  </div>
+  <div class="card">
+    <h2>&#128203; API</h2>
+    <p class="meta">
+      <code>POST /api/predict</code> {"sequence": "..."}<br>
+      <code>POST /api/batch</code> multipart CSV<br>
+      <code>GET /api/health</code>
+    </p>
+  </div>
+</main>
+<div class="footer">
+  Evidence-driven Peptide Intelligence Platform &middot; V21D &middot; 仅供研究使用，不用于临床决策
+</div>
+<script>
+const seqInput=document.getElementById('seqInput'),predictBtn=document.getElementById('predictBtn'),singleResult=document.getElementById('singleResult'),exampleBtn=document.getElementById('exampleBtn'),csvFile=document.getElementById('csvFile'),batchBtn=document.getElementById('batchBtn'),batchResult=document.getElementById('batchResult'),batchTableWrap=document.getElementById('batchTableWrap');
+exampleBtn.addEventListener('click',()=>{seqInput.value='GLFDIVKKVVGALGSL';});
+predictBtn.addEventListener('click',async()=>{const s=seqInput.value.trim().toUpperCase();if(!s){showErr(singleResult,'请输入序列');return;}predictBtn.disabled=true;predictBtn.textContent='预测中...';try{const r=await fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sequence:s})});const d=await r.json();if(!r.ok){showErr(singleResult,d.error||'预测失败');return;}singleResult.style.display='block';singleResult.classList.remove('error');singleResult.innerHTML='';singleResult.appendChild(formatResult(d));}catch(e){showErr(singleResult,'网络错误: '+e);}finally{predictBtn.disabled=false;predictBtn.textContent='预测 AMP Score';}});
+batchBtn.addEventListener('click',async()=>{const f=csvFile.files[0];if(!f){showErr(batchResult,'请选择 CSV 文件');return;}batchBtn.disabled=true;batchBtn.textContent='批量预测中...';const fd=new FormData();fd.append('file',f);try{const r=await fetch('/api/batch',{method:'POST',body:fd});const d=await r.json();if(!r.ok){showErr(batchResult,d.error||'批量失败');return;}batchResult.style.display='block';batchResult.classList.remove('error');batchResult.textContent='成功 '+d.count+' 条'+(d.validation_errors&&d.validation_errors.length?'，'+d.validation_errors.length+' 条校验失败':'');renderTable(d.results);}catch(e){showErr(batchResult,'网络错误: '+e);}finally{batchBtn.disabled=false;batchBtn.textContent='批量预测';}});
+function showErr(el,m){el.style.display='block';el.classList.add('error');el.textContent=m;}
+function formatResult(r){const d=document.createElement('div');d.innerHTML='<div><b>Sequence:</b> '+r.sequence+'</div><div><b>AMP_score:</b> <span class="badge '+(r.AMP_score>=0.6?'green':'gray')+'">'+r.AMP_score+'</span></div><div><b>Model:</b> '+r.model+' v'+r.version+'</div><div class="meta">'+r.warning+'</div>';return d;}
+function renderTable(rs){batchTableWrap.innerHTML='';const t=document.createElement('table');t.innerHTML='<thead><tr><th>#</th><th>Sequence</th><th>AMP_score</th></tr></thead>';const b=document.createElement('tbody');rs.forEach((r,i)=>{const tr=document.createElement('tr');tr.innerHTML='<td>'+(i+1)+'</td><td style="font-family:monospace;">'+r.sequence+'</td><td><span class="badge '+(r.AMP_score>=0.6?'green':'gray')+'">'+r.AMP_score+'</span></td>';b.appendChild(tr);});t.appendChild(b);batchTableWrap.appendChild(t);}
+</script>
+</body>
+</html>
