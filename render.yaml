@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: V21-AMP-Predictor
+    runtime: python
+    pythonVersion: 3.12.5
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
